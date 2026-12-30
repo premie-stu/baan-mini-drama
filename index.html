@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chinese Mini Drama - ค้นหารายชื่อซีรีส์</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kanit & Noto Serif Thai สำหรับกลิ่นอายจีนร่วมสมัย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome สำหรับไอคอน -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kanit', 'sans-serif'],
+            serif: ['Noto Serif Thai', 'serif'],
+          },
+          colors: {
+            sakura: {
+              50: '#fff5f7',
+              100: '#ffe4e9',
+              200: '#fecdd7',
+              300: '#fda4b6',
+              400: '#fb718e',
+              500: '#f43f66',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+              900: '#881337',
+            },
+            imperialGold: {
+              100: '#fef9c3',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#d4af37',
+              600: '#b48a1e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* พื้นหลังลายเมฆมงคลจีนจางๆ + ไล่เฉดสีชมพูกลีบบัว */
+    body {
+      background-color: #fff5f7;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(254, 205, 215, 0.55) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(253, 164, 182, 0.35) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(254, 226, 232, 0.6) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* ลวดลายกรอบจีนประยุกต์ */
+    .chinese-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(244, 63, 102, 0.18);
+      box-shadow: 0 10px 30px -5px rgba(225, 29, 72, 0.08);
+    }
+
+    .gold-border {
+      border: 1.5px solid #d4af37;
+    }
+
+    /* แอนิเมชันกลีบดอกไม้ปลิวเบาๆ */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    .float-anim {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันโคมไฟจีนแกว่งเบาๆ */
+    @keyframes lanternSwing {
+      0%, 100% { transform: rotate(-3.5deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+    .lantern-swing {
+      transform-origin: 50% 0%;
+      animation: lanternSwing 4.8s ease-in-out infinite;
+    }
+    .lantern-swing-delay {
+      transform-origin: 50% 0%;
+      animation: lanternSwing 5.4s ease-in-out 1.2s infinite;
+    }
+
+    /* ลายตารางฉลุหน้าต่างไม้จีน (Lattice Fretwork) แบบจางๆ */
+    .lattice-pattern {
+      background-image:
+        linear-gradient(45deg, rgba(212, 175, 55, 0.14) 1px, transparent 1px),
+        linear-gradient(-45deg, rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* ซ่อน Scrollbar แนวนอนสำหรับปุ่มกรองบนมือถือ */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ไฮไลต์คำที่ค้นเจอ */
+    mark.search-highlight {
+      background: linear-gradient(120deg, #fde047 0%, #fef08a 100%);
+      color: #881337;
+      padding: 0 3px;
+      border-radius: 5px;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35);
+    }
+    .code-highlight {
+      outline: 2px solid #fde047;
+      box-shadow: 0 0 0 2px rgba(254, 240, 138, 0.75);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-sakura-200 selection:text-sakura-900">
+
+  <!-- แถบประกาศด้านบน (Top Announcement Banner) -->
+  <div class="relative bg-gradient-to-r from-sakura-700 via-sakura-600 to-sakura-700 text-white text-xs sm:text-sm py-2 px-4 text-center shadow-sm border-b border-imperialGold-500/40">
+    <div class="max-w-5xl mx-auto flex items-center justify-center gap-2">
+      <i class="fa-solid fa-fire text-imperialGold-300" aria-hidden="true"></i>
+      <span>ยินดีต้อนรับสู่คลังซีรีส์บ้าน <b>Chinese Mini Drama</b> • ค้นหาชื่อเรื่องหรือรหัส แล้วกดคัดลอกไปค้นหาในกลุ่มได้เลยค่ะ</span>
+      <i class="fa-solid fa-fire text-imperialGold-300 hidden sm:inline" aria-hidden="true"></i>
+    </div>
+
+    <!-- โคมไฟจีนห้อยพู่ซ้าย-ขวา (ห้อยอยู่ใต้แถบประกาศ ไม่เลื่อนตามหน้าเว็บ) -->
+    <div class="absolute top-full left-0.5 sm:left-2 lg:left-4 z-20 pointer-events-none select-none lantern-swing" aria-hidden="true">
+      <svg class="w-8 h-20 sm:w-12 sm:h-32 lg:w-[68px] lg:h-[175px]" viewBox="0 0 68 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="34" y1="0" x2="34" y2="18" stroke="#d4af37" stroke-width="2" />
+        <rect x="22" y="16" width="24" height="7" rx="2.5" fill="#b48a1e" stroke="#fde047" stroke-width="1" />
+        <ellipse cx="34" cy="64" rx="27" ry="41" fill="url(#lanternGradLeft)" stroke="#d4af37" stroke-width="1.8" />
+        <ellipse cx="34" cy="64" rx="16" ry="41" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.2" />
+        <line x1="34" y1="23" x2="34" y2="105" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.2" />
+        <rect x="23" y="103" width="22" height="7" rx="2.5" fill="#b48a1e" stroke="#fde047" stroke-width="1" />
+        <line x1="34" y1="110" x2="34" y2="128" stroke="#d4af37" stroke-width="2" />
+        <circle cx="34" cy="130" r="4" fill="#e11d48" stroke="#fde047" stroke-width="1" />
+        <path d="M34 134V172M29 134L26 168M39 134L42 168" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="lanternGradLeft" x1="7" y1="23" x2="61" y2="105" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb718e" />
+            <stop offset="50%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#9f1239" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="absolute top-full right-0.5 sm:right-2 lg:right-4 z-20 pointer-events-none select-none lantern-swing-delay" aria-hidden="true">
+      <svg class="w-8 h-20 sm:w-12 sm:h-32 lg:w-[68px] lg:h-[175px]" viewBox="0 0 68 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="34" y1="0" x2="34" y2="18" stroke="#d4af37" stroke-width="2" />
+        <rect x="22" y="16" width="24" height="7" rx="2.5" fill="#b48a1e" stroke="#fde047" stroke-width="1" />
+        <ellipse cx="34" cy="64" rx="27" ry="41" fill="url(#lanternGradRight)" stroke="#d4af37" stroke-width="1.8" />
+        <ellipse cx="34" cy="64" rx="16" ry="41" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.2" />
+        <line x1="34" y1="23" x2="34" y2="105" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.2" />
+        <rect x="23" y="103" width="22" height="7" rx="2.5" fill="#b48a1e" stroke="#fde047" stroke-width="1" />
+        <line x1="34" y1="110" x2="34" y2="128" stroke="#d4af37" stroke-width="2" />
+        <circle cx="34" cy="130" r="4" fill="#e11d48" stroke="#fde047" stroke-width="1" />
+        <path d="M34 134V172M29 134L26 168M39 134L42 168" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" />
+        <defs>
+          <linearGradient id="lanternGradRight" x1="7" y1="23" x2="61" y2="105" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fb718e" />
+            <stop offset="50%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#9f1239" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ส่วนหัวเว็บ (Header & Logo Area) -->
+  <header class="pt-6 pb-4 px-9 sm:px-14 lg:px-20">
+    <div class="max-w-5xl mx-auto">
+      <div class="chinese-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <!-- ลายตารางฉลุหน้าต่างไม้จีนจางๆ ในส่วนหัว -->
+        <div class="absolute inset-0 lattice-pattern opacity-65 pointer-events-none" aria-hidden="true"></div>
+        <!-- ของตกแต่งมุมการ์ดสไตล์จีน -->
+        <div class="absolute -top-6 -right-6 w-28 h-28 rounded-full bg-gradient-to-br from-sakura-200/60 to-imperialGold-100/60 pointer-events-none"></div>
+        <div class="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-sakura-100/70 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5">
+          <!-- โซนโลโก้ PNG + ชื่อบ้าน -->
+          <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4">
+            <!-- กรอบใส่โลโก้ PNG (อัปโหลดไฟล์ logo.png ไว้โฟลเดอร์เดียวกับ index.html) -->
+            <div class="relative group">
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-sakura-100 to-white p-1.5 shadow-md gold-border flex items-center justify-center overflow-hidden float-anim">
+                <img 
+                  id="brandLogo"
+                  src="./logo.png" 
+                  alt="Chinese Mini Drama Logo" 
+                  class="w-full h-full object-contain rounded-xl"
+                  onerror="this.src='https://placehold.co/200x200/ffe4e9/be123c?text=LOGO'"
+                />
+              </div>
+              <!-- ป้ายเล็กมุมโลโก้ -->
+              <span class="absolute -bottom-1.5 -right-1.5 bg-sakura-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full border border-imperialGold-300 shadow">
+                VIP
+              </span>
+            </div>
+
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-sakura-100 text-sakura-700 text-xs font-medium mb-1.5 border border-sakura-200">
+                <i class="fa-solid fa-fan text-sakura-500"></i>
+                <span>คลังซีรีส์เอไอสั้น & มินิดราม่า</span>
+              </div>
+              <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-sakura-800 via-sakura-600 to-sakura-800 bg-clip-text text-transparent">
+                Chinese Mini Drama
+              </h1>
+              <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                เช็ครายชื่อซีรีส์ในกลุ่ม • รู้สถานะเสียงพากย์ ซับไทยทันที
+              </p>
+            </div>
+          </div>
+
+          <!-- สถิติคลังหนัง (Stats Badges) -->
+          <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div class="bg-sakura-50/90 border border-sakura-200 rounded-2xl px-4 py-2.5 text-center min-w-[95px]">
+              <div class="text-[11px] text-sakura-600 font-medium">ทั้งหมดในคลัง</div>
+              <div id="statTotal" class="text-xl sm:text-2xl font-bold text-sakura-800">0</div>
+              <div class="text-[10px] text-slate-400">เรื่อง</div>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl px-4 py-2.5 text-center min-w-[95px]">
+              <div class="text-[11px] text-amber-700 font-medium">อัปเดตล่าสุด</div>
+              <div id="statLatestCode" class="text-xl sm:text-2xl font-bold text-amber-700">-</div>
+              <div class="text-[10px] text-slate-400">รหัสล่าสุด</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ส่วนหลัก: ค้นหาและตัวกรอง (Main Search & Filters) -->
+  <main class="flex-1 px-9 sm:px-14 lg:px-20 pb-12">
+    <div class="max-w-5xl mx-auto space-y-5">
+
+      <!-- กล่องค้นหาหลัก -->
+      <div class="chinese-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row gap-3">
+          <!-- ช่องพิมพ์ค้นหา -->
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-sakura-400 pointer-events-none">
+              <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            </span>
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="พิมพ์ชื่อเรื่องที่ต้องการ..." 
+              class="w-full pl-11 pr-11 py-3.5 rounded-2xl bg-white border-2 border-sakura-200 focus:border-sakura-500 focus:ring-4 focus:ring-sakura-500/15 outline-none text-base transition-all placeholder:text-slate-400"
+            />
+            <button 
+              id="clearSearchBtn" 
+              title="ล้างคำค้นหา"
+              class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-sakura-600 transition-colors"
+            >
+              <i class="fa-solid fa-circle-xmark text-lg"></i>
+            </button>
+          </div>
+
+          <!-- ปุ่มสุ่มเรื่องน่าดู (ฟีเจอร์เสริมสำหรับคนเลือกไม่ถูก) -->
+          <button 
+            id="randomBtn"
+            class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sakura-500 to-sakura-600 hover:from-sakura-600 hover:to-sakura-700 text-white font-medium shadow-md shadow-sakura-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shrink-0"
+          >
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>สุ่มเรื่องน่าดู</span>
+          </button>
+
+          <!-- ปุ่มรีเฟรชข้อมูลชีต (ดึง CSV ใหม่โดยไม่ต้องรีโหลดหน้า) -->
+          <button
+            id="refreshSheetBtn"
+            type="button"
+            title="รีเฟรชข้อมูลจาก Google Sheets"
+            aria-label="รีเฟรชข้อมูลจาก Google Sheets"
+            class="px-4 py-3.5 rounded-2xl bg-white hover:bg-sakura-50 text-sakura-700 font-medium border-2 border-sakura-200 hover:border-sakura-400 active:scale-[0.98] transition-all flex items-center justify-center shrink-0"
+          >
+            <i id="refreshSheetIcon" class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- แถบตัวกรองหมวดหมู่เสียง + การเรียงลำดับ -->
+        <div class="mt-4 pt-3.5 border-t border-sakura-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- ปุ่มกรองเสียง -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="audioFilterGroup">
+            <button data-filter="ALL" class="filter-btn active px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-sakura-600 text-white shadow-sm shrink-0">
+              <i class="fa-solid fa-layer-group mr-1.5 text-xs" aria-hidden="true"></i>ทั้งหมด
+            </button>
+            <button data-filter="พากย์ไทย" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-sakura-50 text-sakura-700 hover:bg-sakura-100 border border-sakura-200 shrink-0">
+              <i class="fa-solid fa-microphone-lines mr-1.5 text-xs" aria-hidden="true"></i>พากย์ไทย
+            </button>
+            <button data-filter="ซับไทย" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-sakura-50 text-sakura-700 hover:bg-sakura-100 border border-sakura-200 shrink-0">
+              <i class="fa-solid fa-closed-captioning mr-1.5 text-xs" aria-hidden="true"></i>ซับไทย
+            </button>
+          </div>
+
+          <!-- ตัวเลือกเรียงลำดับ -->
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 text-sm">
+            <span id="resultCountText" class="text-slate-500 text-xs sm:text-sm">กำลังโหลดข้อมูล...</span>
+            <button
+              id="resetAllFiltersBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-xs sm:text-sm font-medium transition-colors"
+              title="ล้างคำค้นหา ตัวกรองเสียง และการเรียงลำดับทั้งหมด"
+            >
+              <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
+              <span>ล้างตัวกรองทั้งหมด</span>
+            </button>
+            <select id="sortSelect" class="bg-sakura-50 border border-sakura-200 text-sakura-800 rounded-xl px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-sakura-500 cursor-pointer">
+              <option value="NEWEST">เรียง: ใหม่ล่าสุดก่อน</option>
+              <option value="OLDEST">เรียง: รหัส 0001 → ล่าสุด</option>
+              <option value="TITLE">เรียง: ก - ฮ (ชื่อเรื่อง)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- คำแนะนำการค้นหา -->
+        <div class="mt-3.5 rounded-2xl bg-sakura-50/90 border border-sakura-200/80 px-4 py-3 text-xs sm:text-sm text-slate-600 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-sakura-600 mt-0.5 shrink-0"></i>
+          <div class="leading-relaxed">
+            <span class="font-semibold text-sakura-800">คำแนะนำการค้นหา:</span>
+            แนะนำเวลาค้นหาหนังในกลุ่มให้ค้นหารหัสหนัง หรือบางคำของชื่อเรื่องแทนชื่อเต็มนะคะ เพราะบางทีมันหาไม่เจอ
+            <span class="text-sakura-700 font-medium">• เวลาในค้นในกลุ่มรหัสหนังไม่ต้องมีเลข 0 ด้านหน้า เช่น 999 ไม่ต้องใส่ 0999</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- สถานะกำลังโหลด (Loading State) -->
+      <div id="loadingBox" class="chinese-card rounded-3xl p-10 text-center">
+        <div class="inline-block w-10 h-10 border-4 border-sakura-200 border-t-sakura-600 rounded-full animate-spin mb-3"></div>
+        <p class="text-sakura-800 font-medium">กำลังเปิดม้วนรายชื่อซีรีส์...</p>
+        <p class="text-xs text-slate-400 mt-1">โปรดรอสักครู่ ระบบกำลังดึงข้อมูลล่าสุดจากคลัง</p>
+      </div>
+
+      <!-- กล่องแสดงผลกรณีค้นหาไม่เจอ (Empty State + ปุ่มแจ้งรีเควสท์) -->
+      <div id="emptyBox" class="hidden chinese-card rounded-3xl p-8 sm:p-10 text-center">
+        <div class="w-16 h-16 mx-auto rounded-full bg-sakura-100 text-sakura-500 flex items-center justify-center text-2xl mb-3">
+          <i class="fa-regular fa-face-sad-tear"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">ไม่พบเรื่อง "<span id="notFoundKeyword" class="text-sakura-600"></span>" ในคลัง</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          ลองสะกดคำค้นหาใหม่สั้นๆ หรือถ้ายังไม่มีในกลุ่ม สามารถคัดลอกชื่อเรื่องไปรีเควสท์ไว้ในโน๊ตได้เลยค่ะ
+        </p>
+        <div class="mt-4 max-w-xs mx-auto text-left">
+          <label for="requestPlatformInput" class="block text-xs font-medium text-sakura-700 mb-1">
+            แพลตฟอร์มที่ลงหนัง (หากไม่ระบุจะไม่สามารถหามาลงได้)
+          </label>
+          <input
+            type="text"
+            id="requestPlatformInput"
+            list="platformSuggestions"
+            placeholder="เช่น DramaWave, DramaBox, GoodShort..."
+            class="w-full px-3.5 py-2 rounded-xl bg-white border border-sakura-200 focus:border-sakura-500 focus:ring-2 focus:ring-sakura-500/15 outline-none text-sm text-slate-700"
+          />
+          <datalist id="platformSuggestions">
+            <option value="Anamana"></option>
+            <option value="BeeShort"></option>
+            <option value="DramaBox"></option>
+            <option value="DramaWave"></option>
+            <option value="FlickReels"></option>
+            <option value="FreeReels"></option>
+            <option value="GoodShort"></option>
+            <option value="iDrama"></option>
+            <option value="MoboReels"></option>
+            <option value="NetShort"></option>
+            <option value="ReelShort"></option>
+            <option value="ShortMax"></option>
+          </datalist>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button id="resetFromEmptyBtn" class="px-5 py-2.5 rounded-xl bg-sakura-100 text-sakura-700 hover:bg-sakura-200 font-medium text-sm transition-colors">
+            แสดงรายชื่อทั้งหมด
+          </button>
+          <button id="copyRequestBtn" class="px-5 py-2.5 rounded-xl bg-sakura-600 text-white hover:bg-sakura-700 font-medium text-sm shadow-sm transition-colors flex items-center gap-2">
+            <i class="fa-regular fa-copy"></i>
+            <span>คัดลอกข้อความ เพื่อไปรีเควสท์เรื่องนี้</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- รายการแสดงผลซีรีส์ (Movie Cards Grid) -->
+      <div id="movieGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- การ์ดแต่ละเรื่องจะถูกสร้างด้วย JavaScript -->
+      </div>
+
+      <!-- ปุ่มโหลดเพิ่ม (Pagination / Load More เพื่อความลื่นไหลกับข้อมูล 2,000+ เรื่อง) -->
+      <div id="loadMoreWrap" class="hidden pt-2 text-center">
+        <button 
+          id="loadMoreBtn"
+          class="px-7 py-3 rounded-2xl bg-white hover:bg-sakura-50 text-sakura-700 font-medium border-2 border-sakura-200 shadow-sm active:scale-[0.99] transition-all inline-flex items-center gap-2"
+        >
+          <span>แสดงเพิ่มเติม</span>
+          <i class="fa-solid fa-chevron-down text-xs"></i>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ส่วนท้ายเว็บ (Footer & คู่มือสั้นๆ) -->
+  <footer class="relative overflow-hidden bg-white/80 border-t border-sakura-200/70 py-6 px-9 sm:px-14 lg:px-20 text-center text-xs sm:text-sm text-slate-500">
+    <!-- เส้นทองคู่สไตล์จีนด้านบนส่วนท้าย -->
+    <div class="max-w-5xl mx-auto mb-4 flex items-center justify-center gap-3" aria-hidden="true">
+      <span class="h-px flex-1 bg-gradient-to-r from-transparent via-imperialGold-500/70 to-imperialGold-500/70"></span>
+      <i class="fa-solid fa-dharmachakra text-imperialGold-600 text-xs"></i>
+      <span class="h-px flex-1 bg-gradient-to-l from-transparent via-imperialGold-500/70 to-imperialGold-500/70"></span>
+    </div>
+    <div class="max-w-5xl mx-auto space-y-2">
+      <p class="font-medium text-sakura-800 inline-flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-clapperboard text-sakura-500" aria-hidden="true"></i>
+        <span>บ้าน Chinese Mini Drama</span>
+        <i class="fa-solid fa-clapperboard text-sakura-500" aria-hidden="true"></i>
+      </p>
+      <p>วิธีใช้งาน: ค้นหาเรื่องที่ต้องการ → กดปุ่ม <span class="text-sakura-600 font-medium">"คัดลอกรหัส+ชื่อ"</span> → นำไปค้นหาในโน้ตกลุ่ม LINE ได้เลยค่ะหากไม่เจอให้เช็คว่าทำตามคำแนะนำหรือยัง</p>
+      <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-flex items-center gap-1.5 text-sakura-700 font-medium">
+          <i class="fa-brands fa-line text-emerald-600 text-base" aria-hidden="true"></i>
+          <span>ติดต่อเข้ากลุ่มทัก LINE : <strong class="text-sakura-800">@451ocazd</strong></span>
+        </span>
+        <a
+          href="https://lin.ee/oHas16A"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-xs transition-colors"
+          title="เปิดแชท LINE โดยตรง"
+        >
+          <i class="fa-brands fa-line text-sm" aria-hidden="true"></i>
+          <span>เปิด LINE</span>
+        </a>
+        <button
+          type="button"
+          onclick="copyText('@451ocazd')"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sakura-50 hover:bg-sakura-600 text-sakura-700 hover:text-white border border-sakura-200 hover:border-sakura-600 text-xs font-medium transition-colors"
+          title="คัดลอกไอดี LINE"
+        >
+          <i class="fa-regular fa-copy" aria-hidden="true"></i>
+          <span>คัดลอกไอดี</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal แสดงผลสุ่มเรื่องน่าดู -->
+  <div id="randomModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-imperialGold-500 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+      <button id="closeModalBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-sakura-50 text-sakura-600 hover:bg-sakura-100 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sakura-100 text-sakura-700 text-xs font-medium mb-2">
+          <i class="fa-solid fa-sparkles text-imperialGold-600" aria-hidden="true"></i>
+          <span>เรื่องแนะนำสำหรับคุณวันนี้</span>
+          <i class="fa-solid fa-sparkles text-imperialGold-600" aria-hidden="true"></i>
+        </span>
+        <div id="modalCode" class="text-sm font-bold text-imperialGold-600 mt-1">#0000</div>
+        <h3 id="modalTitle" class="text-xl font-bold text-slate-800 mt-1 mb-3 leading-snug">ชื่อเรื่อง</h3>
+        <div id="modalBadges" class="flex items-center justify-center gap-2 mb-5"></div>
+        <div class="flex gap-2.5">
+          <button id="modalRerollBtn" class="flex-1 py-2.5 rounded-xl bg-sakura-100 hover:bg-sakura-200 text-sakura-700 font-medium text-sm transition-colors">
+            <i class="fa-solid fa-rotate mr-1"></i> สุ่มใหม่
+          </button>
+          <button id="modalCopyBtn" class="flex-1 py-2.5 rounded-xl bg-sakura-600 hover:bg-sakura-700 text-white font-medium text-sm shadow-sm transition-colors">
+            <i class="fa-regular fa-copy mr-1"></i> คัดลอกเรื่องนี้
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือนเมื่อคัดลอกสำเร็จ (แทน alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="bg-slate-900/90 text-white px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm border border-imperialGold-500/50">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastMsg">คัดลอกเรียบร้อยแล้ว!</span>
+    </div>
+  </div>
+
+  <!-- ปุ่มกลับขึ้นบนสุด (Back to Top) -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    title="กลับขึ้นบนสุด"
+    aria-label="กลับขึ้นบนสุด"
+    class="fixed bottom-6 right-4 sm:right-6 z-40 w-12 h-12 rounded-2xl bg-gradient-to-br from-sakura-500 to-sakura-600 hover:from-sakura-600 hover:to-sakura-700 text-white border border-imperialGold-300 shadow-lg shadow-sakura-600/25 flex items-center justify-center transition-all duration-300 opacity-0 translate-y-4 pointer-events-none active:scale-95"
+  >
+    <i class="fa-solid fa-arrow-up text-base" aria-hidden="true"></i>
+  </button>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่าลิงก์ข้อมูลและโลโก้ตรงนี้
+    // =========================================================================
+    const CONFIG = {
+      // 1. ใส่ลิงก์ .csv ที่เผยแพร่จาก Google Sheets ตรงนี้ (ถ้าเว้นว่างไว้ ระบบจะแสดงข้อมูลตัวอย่างให้ดูก่อน)
+      CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQOpkVjgIHl026_VZpu4SXgh1rdjiMIw2Ijfin-gb9aNh1hlTQ6nciIwYDfZkCfWe-0_PXldvBxtEJf/pub?output=csv", 
+
+      // 2. ใช้ไฟล์โลโก้ที่อัปโหลดไว้ในโฟลเดอร์เดียวกับ index.html บน GitHub (เช่น ./logo.png)
+      LOGO_PNG_URL: "./logo.png",
+
+      // จำนวนรายการที่แสดงต่อหน้า (เพื่อความลื่นไหลบนมือถือ)
+      ITEMS_PER_PAGE: 40
+    };
+
+    // ข้อมูลตัวอย่างสำหรับพรีวิว (จะถูกแทนที่อัตโนมัติเมื่อใส่ CSV_URL ของจริง)
+    const SAMPLE_DATA = [
+      { code: "2189", title: "เมื่อคืนเผลอใจ เช้านี้เจ้านายจ้อง", audio: "พากย์ไทย", note: "จบแล้ว" },
+      { code: "2188", title: "สาวโรงงานหัวใจพันล้าน", audio: "พากย์ไทย", note: "ยอดฮิต" },
+      { code: "0154", title: "ราชายมโลก กับราชินีทั้งเจ็ด", audio: "พากย์ไทย", note: "" },
+      { code: "0153", title: "ย้อนเวลามาเป็นฮองเฮาตัวร้าย", audio: "ซับไทย", note: "ภาพชัด HD" },
+      { code: "0152", title: "ท่านอ๋องอย่าดุ ข้าแค่มาทวงหนี้", audio: "พากย์ไทย", note: "" },
+      { code: "0001", title: "ลิขิตรักข้ามภพ ฉบับมินิ", audio: "ซับไทย", note: "เรื่องแรกของบ้าน" }
+    ];
+
+    // ตัวแปรเก็บสถานะของแอป
+    let allMovies = [];
+    let filteredMovies = [];
+    let currentFilter = "ALL";
+    let currentSort = "NEWEST";
+    let displayedCount = CONFIG.ITEMS_PER_PAGE;
+    let currentRandomMovie = null;
+
+    // อ้างอิง Element
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const movieGrid = document.getElementById("movieGrid");
+    const loadingBox = document.getElementById("loadingBox");
+    const emptyBox = document.getElementById("emptyBox");
+    const loadMoreWrap = document.getElementById("loadMoreWrap");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const resultCountText = document.getElementById("resultCountText");
+    const sortSelect = document.getElementById("sortSelect");
+    const resetAllFiltersBtn = document.getElementById("resetAllFiltersBtn");
+    const refreshSheetBtn = document.getElementById("refreshSheetBtn");
+    const refreshSheetIcon = document.getElementById("refreshSheetIcon");
+
+    // ตั้งค่าโลโก้เริ่มต้น
+    document.getElementById("brandLogo").src = CONFIG.LOGO_PNG_URL;
+
+    // ฟังก์ชันตัวอ่านไฟล์ CSV ที่รองรับเครื่องหมายจุลภาค (,) ในชื่อเรื่องได้อย่างถูกต้อง
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"') {
+          if (insideQuotes && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            insideQuotes = !insideQuotes;
+          }
+        } else if (char === ',' && !insideQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = "";
+        } else if ((char === '\r' || char === '\n') && !insideQuotes) {
+          if (char === '\r' && nextChar === '\n') i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some(cell => cell !== "")) {
+            rows.push(currentRow);
+          }
+          currentRow = [];
+          currentVal = "";
+        } else {
+          currentVal += char;
+        }
+      }
+      if (currentVal !== "" || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        rows.push(currentRow);
+      }
+      return rows;
+    }
+
+    // โหลดข้อมูลจาก Google Sheets CSV
+    async function loadMoviesData(options = {}) {
+      const { isRefresh = false } = options;
+      try {
+        if (isRefresh) {
+          refreshSheetBtn.disabled = true;
+          refreshSheetIcon.classList.add("fa-spin");
+        }
+
+        if (!CONFIG.CSV_URL) {
+          // ใช้ข้อมูลตัวอย่างหากยังไม่ได้ใส่ลิงก์ชีต
+          allMovies = [...SAMPLE_DATA];
+          finishLoading();
+          if (isRefresh) showToast("รีเฟรชข้อมูลตัวอย่างเรียบร้อยแล้ว!");
+          return;
+        }
+
+        // เติม timestamp ป้องกันเบราว์เซอร์จำแคชเก่าเวลาอัปเดตชีตใหม่
+        const cacheBusterUrl = CONFIG.CSV_URL + (CONFIG.CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+        const response = await fetch(cacheBusterUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error("ไม่สามารถดึงข้อมูลจากชีตได้");
+
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+
+        // ข้ามแถวหัวตาราง (แถวที่ 0) และแปลงเป็นออบเจกต์
+        allMovies = rows.slice(1)
+          .filter(row => row[1] && row[1].trim() !== "") // กรองเฉพาะแถวที่มีชื่อเรื่อง
+          .map((row, idx) => ({
+            code: (row[0] || String(idx + 1).padStart(4, '0')).trim(),
+            title: (row[1] || "").trim(),
+            audio: (row[2] || "").trim(),
+            note: (row[3] || "").trim(),
+            platform: (row[4] || "").trim()
+          }));
+
+        finishLoading();
+        if (isRefresh) {
+          showToast(`อัปเดตข้อมูลชีตล่าสุดแล้ว (${allMovies.length.toLocaleString()} เรื่อง)`);
+        }
+      } catch (error) {
+        console.error(error);
+        if (isRefresh) {
+          showToast("รีเฟรชข้อมูลชีตไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+        } else {
+          loadingBox.innerHTML = `
+            <div class="text-sakura-600 text-3xl mb-2"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <p class="font-bold text-slate-800">โหลดข้อมูลไม่สำเร็จ</p>
+            <p class="text-xs text-slate-500 mt-1">กรุณาตรวจสอบว่าเปิดสิทธิ์แชร์ชีตเป็น "ทุกคนที่มีลิงก์" และเผยแพร่เป็นไฟล์ .csv แล้ว</p>
+          `;
+        }
+      } finally {
+        if (isRefresh) {
+          refreshSheetBtn.disabled = false;
+          refreshSheetIcon.classList.remove("fa-spin");
+        }
+      }
+    }
+
+    // อัปเดตสถิติและแสดงผลครั้งแรก
+    function finishLoading() {
+      loadingBox.classList.add("hidden");
+      document.getElementById("statTotal").textContent = allMovies.length.toLocaleString();
+
+      // หารหัสล่าสุด
+      if (allMovies.length > 0) {
+        const sortedByCode = [...allMovies].sort((a, b) => Number(b.code) - Number(a.code));
+        document.getElementById("statLatestCode").textContent = sortedByCode[0].code;
+      }
+
+      applyFiltersAndRender();
+    }
+
+    // กรองและเรียงลำดับข้อมูล
+    function applyFiltersAndRender() {
+      const rawKeyword = searchInput.value.trim().toLowerCase();
+      // รองรับกรณีผู้ใช้พิมพ์ # นำหน้ารหัสด้วย
+      const keyword = rawKeyword.replace(/^#+/, "").trim();
+      const keywordNoZero = keyword.replace(/^0+(?=\d)/, "");
+      clearSearchBtn.classList.toggle("hidden", rawKeyword === "");
+
+      // แสดงปุ่มล้างตัวกรองทั้งหมดเฉพาะเมื่อมีการกรอง ค้นหา หรือเปลี่ยนการเรียงลำดับ
+      const hasActiveFilter = rawKeyword !== "" || currentFilter !== "ALL" || currentSort !== "NEWEST";
+      resetAllFiltersBtn.classList.toggle("hidden", !hasActiveFilter);
+
+      filteredMovies = allMovies.filter(movie => {
+        // กรองตามเสียง
+        if (currentFilter !== "ALL") {
+          if (!movie.audio.includes(currentFilter)) return false;
+        }
+        // กรองตามคำค้นหา (ค้นได้ทั้งรหัส ชื่อเรื่อง และหมายเหตุ)
+        if (keyword !== "") {
+          const code = movie.code.toLowerCase().trim();
+          const codeNoZero = code.replace(/^0+(?=\d)/, "");
+          const isNumericQuery = /^\d+$/.test(keyword);
+
+          const matchCode = isNumericQuery
+            ? (
+                code === keyword ||
+                code.includes(keyword) ||
+                codeNoZero === keywordNoZero ||
+                (keywordNoZero !== "" && codeNoZero.includes(keywordNoZero))
+              )
+            : code.includes(keyword);
+
+          const matchTitle = movie.title.toLowerCase().includes(keyword);
+          const matchNote = movie.note.toLowerCase().includes(keyword);
+          return matchCode || matchTitle || matchNote;
+        }
+        return true;
+      });
+
+      // จัดเรียง
+      filteredMovies.sort((a, b) => {
+        if (currentSort === "NEWEST") {
+          return Number(b.code) - Number(a.code);
+        } else if (currentSort === "OLDEST") {
+          return Number(a.code) - Number(b.code);
+        } else if (currentSort === "TITLE") {
+          return a.title.localeCompare(b.title, 'th');
+        }
+        return 0;
+      });
+
+      displayedCount = CONFIG.ITEMS_PER_PAGE;
+      renderGrid();
+    }
+
+    // สร้างการ์ดแสดงรายการซีรีส์
+    function renderGrid() {
+      const total = filteredMovies.length;
+      resultCountText.textContent = `พบ ${total.toLocaleString()} เรื่อง`;
+
+      if (total === 0) {
+        movieGrid.innerHTML = "";
+        emptyBox.classList.remove("hidden");
+        loadMoreWrap.classList.add("hidden");
+        document.getElementById("notFoundKeyword").textContent = searchInput.value.trim();
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      const slice = filteredMovies.slice(0, displayedCount);
+      const rawKeyword = searchInput.value.trim();
+      const cleanKeyword = rawKeyword.replace(/^#+/, "").trim();
+      const isNumericQuery = /^\d+$/.test(cleanKeyword);
+      const keywordNoZero = cleanKeyword.replace(/^0+(?=\d)/, "");
+
+      movieGrid.innerHTML = slice.map(movie => {
+        // กำหนดสีป้ายเสียงพากย์/ซับไทย
+        let audioBadge = "";
+        if (movie.audio.includes("พากย์")) {
+          audioBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sakura-100 text-sakura-700 border border-sakura-200"><i class="fa-solid fa-microphone-lines text-[10px]"></i> ${escapeHtml(movie.audio)}</span>`;
+        } else if (movie.audio.includes("ซับ")) {
+          audioBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-closed-captioning text-[10px]"></i> ${escapeHtml(movie.audio)}</span>`;
+        } else if (movie.audio) {
+          audioBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">${escapeHtml(movie.audio)}</span>`;
+        }
+
+        const noteBadge = movie.note 
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs bg-rose-50 text-rose-600 border border-rose-200/70"><i class="fa-solid fa-bookmark text-[10px]" aria-hidden="true"></i> ${escapeHtml(movie.note)}</span>` 
+          : "";
+
+        const copyPayload = `${movie.code}. ${movie.title}`;
+
+        // ตรวจสอบว่าตรงกับรหัสเรื่องหรือไม่ เพื่อเน้นป้ายรหัสให้ชัดขึ้น
+        const codeLower = movie.code.toLowerCase();
+        const codeNoZero = codeLower.replace(/^0+(?=\d)/, "");
+        const isCodeMatched = cleanKeyword !== "" && (
+          isNumericQuery
+            ? (codeLower.includes(cleanKeyword.toLowerCase()) || (keywordNoZero !== "" && codeNoZero.includes(keywordNoZero.toLowerCase())))
+            : codeLower.includes(cleanKeyword.toLowerCase())
+        );
+
+        const highlightedCode = highlightCodeText(movie.code, cleanKeyword, isNumericQuery);
+        const highlightedTitle = highlightText(movie.title, cleanKeyword);
+
+        return `
+          <div class="chinese-card rounded-2xl p-4 hover:border-sakura-400 transition-all flex items-center justify-between gap-3 group">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-sakura-600 to-sakura-500 text-white text-xs font-bold tracking-wider shadow-xs ${isCodeMatched ? "code-highlight" : ""}">
+                  #${highlightedCode}
+                </span>
+                ${audioBadge}
+                ${noteBadge}
+              </div>
+              <h2 class="font-medium text-slate-800 text-base sm:text-[17px] leading-snug group-hover:text-sakura-700 transition-colors break-words">
+                ${highlightedTitle}
+              </h2>
+            </div>
+
+            <button 
+              onclick="copyText('${escapeJsString(copyPayload)}')"
+              title="คัดลอกรหัสและชื่อเรื่อง"
+              class="shrink-0 px-3.5 py-2.5 rounded-xl bg-sakura-50 hover:bg-sakura-600 text-sakura-700 hover:text-white border border-sakura-200 hover:border-sakura-600 text-xs sm:text-sm font-medium transition-all active:scale-95 flex items-center gap-1.5"
+            >
+              <i class="fa-regular fa-copy"></i>
+              <span>คัดลอก</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // จัดการปุ่มโหลดเพิ่ม
+      if (displayedCount < total) {
+        loadMoreWrap.classList.remove("hidden");
+        const remaining = total - displayedCount;
+        loadMoreBtn.querySelector("span").textContent = `แสดงเพิ่มเติม (เหลืออีก ${remaining.toLocaleString()} เรื่อง)`;
+      } else {
+        loadMoreWrap.classList.add("hidden");
+      }
+    }
+
+    // หนีอักขระพิเศษสำหรับ RegExp
+    function escapeRegex(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // ไฮไลต์คำค้นหาบนข้อความทั่วไป (เช่น ชื่อเรื่อง)
+    function highlightText(text, keyword) {
+      const safeText = escapeHtml(text);
+      if (!keyword) return safeText;
+      const regex = new RegExp(`(${escapeRegex(keyword)})`, "gi");
+      return safeText.replace(regex, '<mark class="search-highlight">$1</mark>');
+    }
+
+    // ไฮไลต์คำค้นหาบนรหัส (รองรับค้นแบบไม่มี 0 นำหน้าด้วย)
+    function highlightCodeText(code, keyword, isNumericQuery) {
+      const safeCode = escapeHtml(code);
+      if (!keyword) return safeCode;
+
+      const directRegex = new RegExp(`(${escapeRegex(keyword)})`, "gi");
+      if (directRegex.test(safeCode)) {
+        return safeCode.replace(directRegex, '<mark class="search-highlight">$1</mark>');
+      }
+
+      if (isNumericQuery) {
+        const noZeroKw = keyword.replace(/^0+(?=\d)/, "");
+        if (noZeroKw) {
+          const noZeroRegex = new RegExp(`(${escapeRegex(noZeroKw)})`, "g");
+          return safeCode.replace(noZeroRegex, '<mark class="search-highlight">$1</mark>');
+        }
+      }
+
+      return safeCode;
+    }
+
+    // ฟังก์ชันคัดลอกข้อความลงคลิปบอร์ด (รองรับ iframe และมือถือ)
+    function copyText(text) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(`คัดลอก "${text}" แล้ว!`);
+      } catch (err) {
+        showToast("ไม่สามารถคัดลอกได้ กรุณาลองใหม่");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // แสดง Toast แจ้งเตือน
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+      }, 2400);
+    }
+
+    // ระบบสุ่มเรื่องน่าดู
+    function openRandomModal() {
+      if (allMovies.length === 0) return;
+      const randomIndex = Math.floor(Math.random() * allMovies.length);
+      currentRandomMovie = allMovies[randomIndex];
+
+      document.getElementById("modalCode").textContent = `รหัสเรื่อง #${currentRandomMovie.code}`;
+      document.getElementById("modalTitle").textContent = currentRandomMovie.title;
+
+      const badges = [];
+      if (currentRandomMovie.audio) {
+        badges.push(`<span class="px-3 py-1 rounded-full text-xs font-medium bg-sakura-100 text-sakura-700">${escapeHtml(currentRandomMovie.audio)}</span>`);
+      }
+      if (currentRandomMovie.note) {
+        badges.push(`<span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">${escapeHtml(currentRandomMovie.note)}</span>`);
+      }
+      document.getElementById("modalBadges").innerHTML = badges.join("");
+      document.getElementById("randomModal").classList.remove("hidden");
+    }
+
+    // ป้องกัน XSS
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJsString(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Event Listeners
+    searchInput.addEventListener("input", applyFiltersAndRender);
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      applyFiltersAndRender();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.classList.remove("active", "bg-sakura-600", "text-white", "shadow-sm");
+          b.classList.add("bg-sakura-50", "text-sakura-700", "border", "border-sakura-200");
+        });
+        btn.classList.add("active", "bg-sakura-600", "text-white", "shadow-sm");
+        btn.classList.remove("bg-sakura-50", "text-sakura-700", "border", "border-sakura-200");
+
+        currentFilter = btn.dataset.filter;
+        applyFiltersAndRender();
+      });
+    });
+
+    sortSelect.addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      applyFiltersAndRender();
+    });
+
+    loadMoreBtn.addEventListener("click", () => {
+      displayedCount += CONFIG.ITEMS_PER_PAGE;
+      renderGrid();
+    });
+
+    document.getElementById("resetFromEmptyBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      currentFilter = "ALL";
+      currentSort = "NEWEST";
+      sortSelect.value = "NEWEST";
+      document.querySelector('.filter-btn[data-filter="ALL"]').click();
+    });
+
+    resetAllFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      currentFilter = "ALL";
+      currentSort = "NEWEST";
+      sortSelect.value = "NEWEST";
+      document.querySelector('.filter-btn[data-filter="ALL"]').click();
+    });
+
+    document.getElementById("copyRequestBtn").addEventListener("click", () => {
+      const kw = searchInput.value.trim();
+      const platform = document.getElementById("requestPlatformInput").value.trim();
+      const message = platform
+        ? `ขอรีเควสท์เรื่อง: ${kw} (แพลตฟอร์ม: ${platform})`
+        : `ขอรีเควสท์เรื่อง: ${kw}`;
+      copyText(message);
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", openRandomModal);
+    refreshSheetBtn.addEventListener("click", () => loadMoviesData({ isRefresh: true }));
+    document.getElementById("modalRerollBtn").addEventListener("click", openRandomModal);
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("randomModal").classList.add("hidden");
+    });
+    document.getElementById("modalCopyBtn").addEventListener("click", () => {
+      if (currentRandomMovie) {
+        copyText(`${currentRandomMovie.code}. ${currentRandomMovie.title}`);
+      }
+    });
+
+    // จัดการปุ่มกลับขึ้นบนสุด (Back to Top)
+    const backToTopBtn = document.getElementById("backToTopBtn");
+    window.addEventListener("scroll", () => {
+      const shouldShow = window.scrollY > 320;
+      backToTopBtn.classList.toggle("opacity-0", !shouldShow);
+      backToTopBtn.classList.toggle("translate-y-4", !shouldShow);
+      backToTopBtn.classList.toggle("pointer-events-none", !shouldShow);
+    }, { passive: true });
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+    window.onload = loadMoviesData;
+  </script>
+</body>
+</html>
